@@ -44,7 +44,8 @@ const entry = [POSITION, DRIVERS, CALL, FALSIFIERS].join('\n\n');
 
 // The gate's own rules, checked here before the file is written: 1 to 800
 // characters, not only white space, no trailing newline, and the entry
-// must carry a Christmas Day price call, a range and a confidence.
+// must carry a Christmas Day price call, a range, a stated confidence,
+// and the falsifiers that would prove the call wrong (judge criterion 4).
 if (entry.length < 1 || entry.length > MAX_CHARS) {
   throw new Error(`entry is ${entry.length} characters (must be 1 to ${MAX_CHARS})`);
 }
@@ -56,6 +57,9 @@ if (!/Christmas Day/.test(entry) || !/\$52,000/.test(entry)) {
 }
 if (!/range \$44,000-\$58,000/.test(entry) || !/confidence 55%/.test(entry)) {
   throw new Error('entry must state a range and a confidence');
+}
+if (!/^Wrong if:/m.test(entry)) {
+  throw new Error('entry must name what would prove the call wrong');
 }
 
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
